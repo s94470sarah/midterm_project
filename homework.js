@@ -107,7 +107,7 @@ function getAllCategories(products) {
   const categoryFilter = products.map(function(item){
     return item.category;
   });
-  const categoryFilter_nonrepeat =new Set(categoryFilter);
+  const categoryFilter_nonrepeat =[...new Set(categoryFilter)];
   return categoryFilter_nonrepeat;
 };
 
@@ -175,7 +175,10 @@ function calculateCartItemCount(carts) {
  * @returns {boolean} - 回傳 true 或 false
  */
 function isProductInCart(carts, productId) {
-  // 請實作此函式
+  const checkCarts = carts.some(function(item){
+    return item.product.id === productId
+  }); 
+  return checkCarts;
 }
 
 // ========================================
@@ -191,8 +194,39 @@ function isProductInCart(carts, productId) {
  * 如果產品已存在，合併數量；如果不存在，新增一筆
  */
 function addToCart(carts, product, quantity) {
-  // 請實作此函式
-}
+  const cartsProduct = carts.find(function(item){
+    return item.product.id == product.id;
+  });
+
+  if(cartsProduct){
+    //產品已存在，合併數量
+    return carts.map(function(item){
+      //要找是哪一個item重複，若是那個item重複要在他身上加入值
+      if(item.product.id == cartsProduct.product.id){
+        return{
+          ...item,
+          quantity:item.quantity+quantity
+        }
+      }
+        return item;
+    });
+  
+
+  }else{
+    const maxId = carts.reduce(function(max, item) // max  → 目前記錄的最大值
+     {
+    const num = parseInt(item.id.replace('cart-', ''));
+    return num > max ? num : max;
+  }, 0);
+
+    let newProduct = {
+      id:'cart-' + (maxId + 1),
+      product:product,
+      quantity:quantity,
+    };
+    return [...carts,newProduct];
+  }
+};
 
 /**
  * 2. 更新購物車商品數量
