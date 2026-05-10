@@ -3,6 +3,7 @@
 // 執行方式：node test.js
 // ========================================
 
+const homework = require('./homework.js');
 
 // 測試資料
 const products = [

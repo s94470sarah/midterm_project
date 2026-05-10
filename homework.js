@@ -236,7 +236,23 @@ function addToCart(carts, product, quantity) {
  * @returns {Array} - 回傳新的購物車陣列，如果 newQuantity <= 0，移除該商品
  */
 function updateCartItemQuantity(carts, cartId, newQuantity) {
-  // 請實作此函式
+  if (newQuantity <= 0) {
+    // 過濾掉該商品，回傳新陣列
+    return carts.filter(function(item) {
+      return item.id !== cartId;
+    });
+  } else {
+    // 更新數量，回傳新陣列
+    return carts.map(function(item) {
+      if (item.id === cartId) {
+        return {
+          ...item,
+          quantity: newQuantity
+        };
+      }
+      return item;
+    });
+  }
 }
 
 /**
@@ -246,15 +262,17 @@ function updateCartItemQuantity(carts, cartId, newQuantity) {
  * @returns {Array} - 回傳移除後的新購物車陣列
  */
 function removeFromCart(carts, cartId) {
-  // 請實作此函式
-}
+    return carts.filter(function(item) {
+    return item.id !== cartId;//回傳除了被刪除以外的物件
+  });
+};
 
 /**
  * 4. 清空購物車
  * @returns {Array} - 回傳空陣列
  */
 function clearCart() {
-  // 請實作此函式
+  return [];
 }
 
 // ========================================
@@ -267,9 +285,17 @@ function clearCart() {
  * @returns {number} - 只計算已付款 (paid: true) 的訂單
  */
 function calculateTotalRevenue(orders) {
-  // 請實作此函式
-}
+  const paidOrders = orders.filter(function(item) {
+    return item.paid === true;
+  });//先來找找已付款的訂單
 
+  let total = 0;
+  paidOrders.forEach(function(item) {
+    total += item.total;
+  });
+
+  return total;
+}
 /**
  * 2. 篩選訂單狀態
  * @param {Array} orders - 訂單陣列
@@ -277,7 +303,9 @@ function calculateTotalRevenue(orders) {
  * @returns {Array} - 回傳篩選後的訂單陣列
  */
 function filterOrdersByStatus(orders, isPaid) {
-  // 請實作此函式
+ return orders.filter(function(item) {
+    return item.paid === isPaid;  // 直接用 isPaid 來比較是否付款
+  });
 }
 
 /**
@@ -293,7 +321,40 @@ function filterOrdersByStatus(orders, isPaid) {
  * }
  */
 function generateOrderReport(orders) {
-  // 請實作此函式
+  //這個訂單有幾筆資料
+  const totalOrders = orders.length;
+
+  //有付款訂單的數量，篩選出來有付款並用length去看看他的數量
+  const paidOrders = orders.filter(function(item) {
+    return item.paid === true;
+  }).length;
+
+  //沒有付款訂單的數量，篩選出來沒有付款並用length去看看他的數量
+  const unpaidOrders = orders.filter(function(item) {
+    return item.paid === false;
+  }).length;
+
+  //已經付款訂單金額，篩付款的訂單，再把他裡面的total加總起來
+  let totalRevenue = 0;
+  orders.forEach(function(item) {
+    if (item.paid === true) {
+      totalRevenue += item.total;
+    }
+  });
+
+  let totalValue = 0;
+  orders.forEach(function(item) {
+    totalValue += item.total;
+  });
+  const averageOrderValue = Math.round(totalValue / totalOrders);
+
+  return {
+    totalOrders: totalOrders,
+    paidOrders: paidOrders,
+    unpaidOrders: unpaidOrders,
+    totalRevenue: totalRevenue,
+    averageOrderValue: averageOrderValue
+  };
 }
 
 /**
@@ -306,7 +367,19 @@ function generateOrderReport(orders) {
  * }
  */
 function groupOrdersByPayment(orders) {
-  // 請實作此函式
+  const group = {};
+
+  orders.forEach(function(item) {
+    const paymentMethod = item.user.payment;
+
+    if (!group[paymentMethod]) {
+      group[paymentMethod] = [];  // 沒有付款方式的話，就放空陣列
+    }
+
+    group[paymentMethod].push(item);  // 把有付款的方式放到陣列中
+  });
+
+  return group;
 }
 
 // ========================================
